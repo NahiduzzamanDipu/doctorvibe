@@ -21,8 +21,8 @@ const schema = z.object({
     .string()
     .min(10, "Use at least 10 characters")
     .refine((v) => /[A-Za-z]/.test(v) && /\d/.test(v), "Use letters and numbers"),
-  accept_terms: z.literal(true, { errorMap: () => ({ message: "Required" }) }),
-  accept_privacy: z.literal(true, { errorMap: () => ({ message: "Required" }) }),
+  accept_terms: z.literal(true, { error: "Required" }),
+  accept_privacy: z.literal(true, { error: "Required" }),
 });
 
 export default function RegisterPage() {

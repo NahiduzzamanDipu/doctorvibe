@@ -1,11 +1,20 @@
+import ipaddress
+
 from .models import AuditLog
 
 
 def client_ip(request):
     if request is None:
         return None
-    fwd = request.META.get("HTTP_X_FORWARDED_FOR")
-    return (fwd.split(",")[0].strip() if fwd else request.META.get("REMOTE_ADDR")) or None
+    # Render's Cloudflare edge overwrites CF-Connecting-IP with the client IP.
+    # X-Forwarded-For is an appended chain and its leftmost value is caller-controlled.
+    value = request.META.get("HTTP_CF_CONNECTING_IP") or request.META.get("REMOTE_ADDR")
+    if not value:
+        return None
+    try:
+        return str(ipaddress.ip_address(value.strip()))
+    except ValueError:
+        return None
 
 
 def log(request, action, target=None, actor=None, **metadata):

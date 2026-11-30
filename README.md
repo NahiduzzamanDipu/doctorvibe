@@ -47,7 +47,7 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements-dev.txt
 copy .env.example .env
 .venv\Scripts\python manage.py migrate
-.venv\Scripts\python manage.py seed_demo --admin-password "<choose-a-password>"
+.venv\Scripts\python manage.py seed_demo --admin-phone "<your-local-demo-phone>" --admin-password "<unique-local-password>"
 .venv\Scripts\python manage.py runserver 127.0.0.1:8000
 ```
 
@@ -62,7 +62,7 @@ npm run dev
 Open http://127.0.0.1:3000. Without Redis, the dev settings run background jobs inline
 (`CELERY_TASK_ALWAYS_EAGER=true`). OTP codes are shown on screen in development only.
 
-`seed_demo` refuses to run unless `DEBUG=True`. It creates a super admin (phone `01700000000`), three
+`seed_demo` refuses to run unless `DEBUG=True`. It creates a super admin with the phone you supply, three
 plans with **demo prices**, the standard dosage forms and groups, and 17 **demo medicines** that are
 marked `unverified`. Replace them with an officially sourced catalogue before real use.
 
