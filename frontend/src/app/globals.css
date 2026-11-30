@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/* DoctorVibe design tokens — "clinical paper": warm paper ground, deep teal ink, hairline rules. */
+@theme {
+  --color-paper: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-sunken: #f0efea;
+  --color-line: #e3e1da;
+  --color-line-strong: #cfccc2;
+  --color-ink: #17201f;
+  --color-ink-2: #3d4847;
+  --color-muted: #6b7574;
+  --color-brand: #0f5c5c;
+  --color-brand-600: #0c4d4d;
+  --color-brand-700: #093d3d;
+  --color-brand-50: #e8f2f0;
+  --color-brand-100: #d0e6e2;
+  --color-mint: #3fb8a4;
+  --color-success: #2f7d4f;
+  --color-success-50: #e8f4ec;
+  --color-warning: #a2620b;
+  --color-warning-50: #fbf1df;
+  --color-danger: #b23b3b;
+  --color-danger-50: #fbeaea;
+
+  --font-sans: var(--font-inter), var(--font-bangla), ui-sans-serif, system-ui, sans-serif;
+  --font-bangla: var(--font-hind), "Noto Sans Bengali", sans-serif;
+
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(23 32 31 / 0.04), 0 1px 1px rgb(23 32 31 / 0.03);
+  --shadow-pop: 0 12px 32px -8px rgb(23 32 31 / 0.18), 0 2px 6px rgb(23 32 31 / 0.06);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+:lang(bn),
+.bn {
+  font-family: var(--font-bangla);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(23 32 31 / 0.4);
+}
+
+/* ---------- print ---------- */
+@media print {
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

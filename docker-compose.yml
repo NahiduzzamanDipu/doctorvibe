@@ -1,0 +1,42 @@
+# Local/staging stack: PostgreSQL, Redis, Django (gunicorn), Celery worker + beat, Next.js.
+# Usage: cp backend/.env.example backend/.env (fill values) && docker compose up --build
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: doctorvibe
+      POSTGRES_USER: doctorvibe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-doctorvibe-local}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U doctorvibe"], interval: 5s, retries: 10 }
+  redis:
+    image: redis:7-alpine
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DATABASE_URL: postgres://doctorvibe:${POSTGRES_PASSWORD:-doctorvibe-local}@db:5432/doctorvibe
+      REDIS_URL: redis://redis:6379/0
+      SECURE_SSL_REDIRECT: "false"   # TLS terminates at the reverse proxy
+    command: sh -c "python manage.py migrate --noinput && python manage.py bootstrap_reference && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    volumes: [media:/app/media]
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+  worker:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DATABASE_URL: postgres://doctorvibe:${POSTGRES_PASSWORD:-doctorvibe-local}@db:5432/doctorvibe
+      REDIS_URL: redis://redis:6379/0
+    command: celery -A config worker -B -l info
+    volumes: [media:/app/media]
+    depends_on: [backend]
+  frontend:
+    build: { context: ./frontend, args: { BACKEND_URL: http://backend:8000 } }
+    environment: { BACKEND_URL: http://backend:8000 }
+    ports: ["3000:3000"]
+    depends_on: [backend]
+volumes:
+  pgdata:
+  media:
