@@ -8,7 +8,6 @@ services:
     dockerContext: ./backend
     dockerCommand: python render_start.py
     healthCheckPath: /healthz/
-    maxShutdownDelaySeconds: 60
     envVars:
       - key: DJANGO_SETTINGS_MODULE
         value: config.settings.prod
