@@ -23,6 +23,27 @@ Services: `db` (Postgres 17), `redis`, `backend` (migrations + reference data + 
 Put a TLS-terminating reverse proxy (Caddy, Nginx or a cloud load balancer) in front of `frontend:3000`.
 Only the frontend needs to be public; `/api` reaches Django through the internal network.
 
+## Render free preview
+
+The repository-level `render.yaml` defines a private PostgreSQL database, a private Key Value queue,
+and separate Django and Next.js Docker web services in Singapore. The frontend must be a web service:
+the App Router pages and same-origin `/api` proxy require the Next.js server.
+
+The backend starts migrations and the idempotent reference-data bootstrap before starting Gunicorn and
+the Celery worker/beat in the same free web instance. A free Render background worker is not available.
+This combined setup is for an internal preview, not production workload sizing.
+
+Render free Postgres is limited to 1 GB, has no backups, and expires 30 days after creation. Free web
+services sleep after 15 minutes without traffic and have ephemeral filesystems. Free Key Value has 25 MB
+and loses queued data on restart. Uploaded private files therefore use a private S3-compatible bucket;
+the Blueprint prompts for its bucket, endpoint and server-side access credentials. Keep that bucket
+private and in a suitable region. Do not use patient or identity documents until the storage region and
+data handling have been reviewed. If the free quota is exceeded, uploads can stop until usage is reduced.
+
+The production settings still disable OTP echo. `SMS_PROVIDER=console` is intentionally not an operational
+production SMS gateway, so registration, password reset and admin second-factor codes require a real SMS
+provider integration and its credentials before those flows can work. Do not enable debug OTP responses.
+
 ## Production checklist
 - [ ] `FIELD_ENCRYPTION_KEY` generated, stored in a secret manager and **backed up**. Losing it makes NIDs unrecoverable.
 - [ ] `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `PUBLIC_APP_URL` set to the real domain.

@@ -110,8 +110,21 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media-private/"  # never served publicly; files go through authorized views
 MEDIA_ROOT = Path(env("MEDIA_ROOT", BASE_DIR / "media"))
+FILE_STORAGE_BACKEND = env("FILE_STORAGE_BACKEND", "django.core.files.storage.FileSystemStorage")
+if FILE_STORAGE_BACKEND == "storages.backends.s3.S3Storage":
+    # Server-side S3-compatible storage (for example, a private Supabase Storage bucket).
+    # Credentials are supplied only through the service environment, never frontend variables.
+    AWS_STORAGE_BUCKET_NAME = env("AWS_STORAGE_BUCKET_NAME")
+    AWS_S3_ENDPOINT_URL = env("AWS_S3_ENDPOINT_URL")
+    AWS_ACCESS_KEY_ID = env("AWS_ACCESS_KEY_ID")
+    AWS_SECRET_ACCESS_KEY = env("AWS_SECRET_ACCESS_KEY")
+    AWS_S3_REGION_NAME = env("AWS_S3_REGION_NAME", "ap-southeast-1")
+    AWS_S3_SIGNATURE_VERSION = "s3v4"
+    AWS_S3_ADDRESSING_STYLE = env("AWS_S3_ADDRESSING_STYLE", "path")
+    AWS_DEFAULT_ACL = None
+    AWS_QUERYSTRING_AUTH = True
 STORAGES = {
-    "default": {"BACKEND": env("FILE_STORAGE_BACKEND", "django.core.files.storage.FileSystemStorage")},
+    "default": {"BACKEND": FILE_STORAGE_BACKEND},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
