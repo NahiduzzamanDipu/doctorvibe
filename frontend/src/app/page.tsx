@@ -177,6 +177,17 @@ export default function Landing() {
             {cfg.data?.settings.support_email && <a href={`mailto:${cfg.data.settings.support_email}`}>Contact</a>}
           </div>
         </div>
+        <p className="px-4 pb-6 text-center text-xs text-muted">
+          Developed by{" "}
+          <a
+            href="https://mdnahiduzzaman-dipu.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-ink-2 transition-colors duration-200 hover:text-brand focus-visible:rounded-sm"
+          >
+            MD Nahiduzzaman Dipu
+          </a>
+        </p>
       </footer>
     </div>
   );
