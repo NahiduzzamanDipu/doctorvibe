@@ -177,8 +177,8 @@ export default function Landing() {
             {cfg.data?.settings.support_email && <a href={`mailto:${cfg.data.settings.support_email}`}>Contact</a>}
           </div>
         </div>
-        <p className="px-4 pb-6 text-center text-xs text-muted">
-          Developed by{" "}
+        <p className="whitespace-nowrap px-4 pb-6 text-center text-xs text-muted">
+          © 2026 <span aria-hidden="true">·</span> Developed by{" "}
           <a
             href="https://mdnahiduzzaman-dipu.pages.dev/"
             target="_blank"
